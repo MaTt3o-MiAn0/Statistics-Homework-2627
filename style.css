@@ -1009,3 +1009,73 @@ ol.demo code {
     transition: none !important;
   }
 }
+
+/* ---------- contingency table and stacked bars (homework 7) ---------- */
+
+.contingency td,
+.contingency th {
+  text-align: center;
+}
+
+.contingency td small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.contingency tr.totals th,
+.contingency tr.totals td {
+  border-top: 2px solid var(--line);
+  font-weight: 600;
+}
+
+.stackrow {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.35rem 0;
+  font-size: 0.9rem;
+}
+
+.stackrow.marginal {
+  margin-top: 0.8rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line);
+}
+
+.stack {
+  display: flex;
+  height: 1.6rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stack span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.legendlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}

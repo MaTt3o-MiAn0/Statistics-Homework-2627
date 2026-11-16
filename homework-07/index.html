@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 7: Statistical independence</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">Home</a><span>/</span><span class="brand">Homework 7: Statistical independence</span></header>
+<main>
+  <div class="hero small">
+    <p class="eyebrow">Homework 7 · Independence</p>
+    <h1>Statistical independence</h1>
+    <p class="lead">From raw pairs (X, F) to the contingency table, the frequencies expected under independence and Pearson's chi-squared test.</p>
+  </div>
+  <nav class="toc" id="toc" aria-label="Contents"></nav>
+
+  <section>
+  <h2 id="summary">Summary</h2>
+  <p>The page builds the contingency table of a bivariate dataset directly from its observations, computes marginal and conditional frequencies and the counts expected if X and F were independent, and compares observed and expected counts with the chi-squared statistic. Four datasets are included: two simulated cybersecurity datasets, one dependent and one independent, and the real 1973 Berkeley admissions data, overall and for a single department. You can also paste your own pairs.</p>
+  <p>The test separates association from chance, but not cause from effect. The Berkeley data show this clearly: overall, men were admitted more often, but within department A women were. The association reverses once the department is taken into account.</p>
+  <h3>Results of the current run</h3>
+  <ul class="runlist" id="runSummary"><li>Computing…</li></ul>
+  </section>
+
+  <section>
+  <h2 id="theory">Independence in probability and in statistics</h2>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Probability</span><h4>A property of the model</h4>
+      <p class="formula">P(X = x, F = f) = P(X = x) · P(F = f)</p>
+      <p>for every x and f. Equivalently, P(F = f | X = x) = P(F = f): knowing X does not change the distribution of F. It is an exact statement about the true probabilities.</p></div>
+    <div class="kcard"><span class="tag">Statistics</span><h4>A property we test on data</h4>
+      <p>With a sample we only have frequencies, and they never satisfy the product rule exactly. If n<sub>ij</sub> is the count of the pair (x<sub>i</sub>, f<sub>j</sub>), independence predicts</p>
+      <p class="formula">E<sub>ij</sub> = n<sub>i·</sub> · n<sub>·j</sub> / n</p>
+      <p>The question is whether the differences between n<sub>ij</sub> and E<sub>ij</sub> are too large to be due to chance.</p></div>
+    <div class="kcard"><span class="tag">Pearson's test</span><h4>The chi-squared statistic</h4>
+      <p class="formula">χ² = Σ<sub>i,j</sub> (n<sub>ij</sub> − E<sub>ij</sub>)² / E<sub>ij</sub></p>
+      <p>Under independence χ² approximately follows a chi-squared distribution with (r − 1)(c − 1) degrees of freedom, if every expected count is at least about 5. Independence is rejected at the 5% level when χ² exceeds the critical value. The p-value was optional and is not computed.</p>
+      <p>χ² grows with n, so its size does not measure the strength of the association: Cramér's V = √(χ² / (n · (min(r, c) − 1))) does, from 0 to 1.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="analysis">Analysis of a dataset</h2>
+  <div class="panel">
+    <div class="controls">
+      <label>Dataset <select id="dataset" style="width:auto">
+        <option value="attacks">Attack vector × outcome (simulated, dependent)</option>
+        <option value="weekdays">Weekday × outcome (simulated, independent)</option>
+        <option value="berkeley">Berkeley admissions 1973, all departments</option>
+        <option value="berkeleyA">Berkeley admissions 1973, department A</option>
+        <option value="custom">Your own data</option>
+      </select></label>
+      <button id="analyze" type="button">Analyze</button>
+    </div>
+    <div id="custom-box" hidden>
+      <label for="custom">One observation per line, "x, f":</label>
+      <textarea id="custom">Phishing, Breach
+Phishing, Blocked
+Malware, Blocked
+Malware, Blocked
+Phishing, Breach
+Malware, Breach</textarea>
+    </div>
+    <p class="msg" id="message" role="status"></p>
+    <p class="legend">The simulated datasets have 600 records each (seed 2026). Attacks: the outcome depends on the vector by construction. Weekdays: the same outcome probabilities on every day. Berkeley: Bickel, Hammel and O'Connell, Science 187 (1975).</p>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Contingency table</span><h4>Counts n<sub>ij</sub>, expected counts E<sub>ij</sub> and marginal frequencies</h4>
+      <div class="table-wrap"><table class="t-compact contingency" id="table"></table></div>
+      <p class="legend">Green cells have more observations than expected under independence, amber cells fewer; the stronger the color, the larger the standardized residual (n<sub>ij</sub> − E<sub>ij</sub>)/√E<sub>ij</sub>. The totals show the marginal frequencies.</p></div>
+    <div class="kcard"><span class="tag">Chi-squared test</span><h4>Is the table compatible with independence?</h4><dl class="kv" id="test"></dl></div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Conditional frequencies</span><h4>Distribution of F for each value of X</h4><div id="cond-rows"></div>
+      <p class="legend">Under independence every bar would look like the marginal bar at the bottom.</p></div>
+    <div class="kcard"><span class="tag">Conditional frequencies</span><h4>Distribution of X for each value of F</h4><div id="cond-cols"></div></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="interpretation">Interpretation of the datasets</h2>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Attack vector × outcome</span><p>χ² = 55.33 with 6 degrees of freedom, far above the critical value 12.59: the two variables are dependent, with a moderate strength (V = 0.215). Brute-force attacks are blocked 85.2% of the time against 62.3% overall, while exploits end in a breach 26.1% of the time against 16.5% overall. These two rows also have the largest residuals.</p></div>
+    <div class="kcard"><span class="tag">Weekday × outcome</span><p>χ² = 4.29 with 6 degrees of freedom, below 12.59: the data are compatible with independence (V = 0.060). The conditional bars differ a little only by chance. Not rejecting independence is not a proof of it: with few data a weak dependence can go unnoticed.</p></div>
+    <div class="kcard"><span class="tag">Berkeley, all departments</span><p>χ² = 92.21 with 1 degree of freedom, far above 3.84: admission and gender are dependent. 44.5% of the men were admitted against 30.4% of the women (V = 0.143). With 4526 applicants even a moderate difference is highly significant.</p></div>
+    <div class="kcard"><span class="tag">Berkeley, department A</span><p>χ² = 17.25 with 1 degree of freedom: again dependent, but in the opposite direction. In department A 82.4% of the women were admitted against 62.1% of the men. In most departments the difference was small or favored women.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="causality">Association is not causation</h2>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Confounding</span><h4>The Berkeley paradox</h4><p>Women applied mostly to departments with low admission rates, men to departments that admitted many. The department is a confounder: it is linked to both gender and admission. Aggregating over departments produces an association that disappears or reverses within each department (Simpson's paradox). The χ² test on the overall table is correct, but its result does not show that admission depended on gender.</p></div>
+    <div class="kcard"><span class="tag">Other explanations</span><h4>What a significant χ² does not say</h4><p>An association can come from a common cause, from reverse causation (F influencing X), from how the data were selected, or from chance: at the 5% level, one independent table in twenty is rejected by mistake. In the attack data, exploits may lead to more breaches because they target unpatched servers, not because of the vector itself.</p></div>
+    <div class="kcard"><span class="tag">Towards causality</span><h4>What is needed</h4><p>Causal conclusions need a design that rules out these explanations: randomized experiments, or careful control of the confounders, for example by analyzing each department separately. Statistical dependence is evidence that something links the variables; the mechanism has to come from outside the table.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="conclusions">Conclusions</h2>
+  <p>Independence is an exact property in probability and a hypothesis to test in statistics. Comparing observed counts with the counts expected under independence gives Pearson's χ², which detects dependence in the attack data and in the Berkeley data and finds none in the weekday data. A significant χ² shows that the variables are associated, with a strength measured by Cramér's V, but it does not show that one causes the other, as the reversal between the aggregated and the per-department Berkeley data demonstrates.</p>
+  </section>
+</main>
+<footer>
+  <p>Matteo Miano · Student ID 2117312 · Sapienza University of Rome · Master's Degree in Cybersecurity · Statistics 2026/27</p>
+  <p>Toy examples for educational purposes. Never use a real seed phrase or private key.</p>
+</footer>
+<script src="../site.js"></script>
+<script src="../js/random.js"></script>
+<script src="datasets.js"></script>
+<script src="contingency.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
