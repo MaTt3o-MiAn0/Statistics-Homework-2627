@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 8: Modes of convergence and Bayesian inference</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">Home</a><span>/</span><span class="brand">Homework 8: Modes of convergence and Bayesian inference</span></header>
+<main>
+  <div class="hero small">
+    <p class="eyebrow">Homework 8 · Convergence and Bayes</p>
+    <h1>Modes of convergence and Bayesian inference</h1>
+    <p class="lead">What it means for random variables to converge, why √n appears everywhere, and how Bayes' theorem turns prior knowledge and data into a posterior.</p>
+  </div>
+  <nav class="toc" id="toc" aria-label="Contents"></nav>
+
+  <section>
+  <h2 id="summary">Summary</h2>
+  <p>Part 1 compares four modes of convergence: almost sure, in mean square, in probability and in distribution. They are not equivalent. Almost sure and mean-square convergence each imply convergence in probability, which implies convergence in distribution, and simulated counterexamples show that the converse implications fail. The weak law of large numbers is a statement in probability, the strong law an almost sure one, and the central limit theorem a statement in distribution. The factor √n comes from the additivity of variance for independent (or uncorrelated) variables, and the simulation shows that it disappears when the variables are correlated.</p>
+  <p>Part 2 recalls conditional probability and Bayes' theorem and the roles of prior, likelihood and posterior. Two examples show the updating process: a detection alarm, where a rare attack makes most alarms false even with an accurate detector, and the estimation of a click probability, where the prior dominates with few data and fades as data accumulate.</p>
+  <h3>Results of the current run</h3>
+  <ul class="runlist" id="runSummary"><li>Computing…</li></ul>
+  </section>
+
+  <section>
+  <h2 id="modes">Four modes of convergence</h2>
+  <p>X<sub>1</sub>, X<sub>2</sub>, … and X are random variables on the same probability space (Ω, P), except for convergence in distribution, which only involves their laws.</p>
+  <div class="cards c4 mini">
+    <div class="card"><strong>Almost sure (a.s.)</strong><span>P(lim X<sub>n</sub> = X) = 1</span><em>For almost every outcome ω, the sequence of numbers X<sub>n</sub>(ω) converges to X(ω): a statement about whole trajectories.</em></div>
+    <div class="card"><strong>Mean square (L²)</strong><span>E[(X<sub>n</sub> − X)²] → 0</span><em>The average squared distance goes to 0. It controls the variance, so it is usually proved with second moments.</em></div>
+    <div class="card"><strong>In probability</strong><span>P(|X<sub>n</sub> − X| &gt; ε) → 0 for every ε &gt; 0</span><em>At each fixed large n, a big deviation is unlikely, but it may still happen at some later n.</em></div>
+    <div class="card"><strong>In distribution</strong><span>F<sub>n</sub>(x) → F(x) at every continuity point of F</span><em>Only the laws converge: X<sub>n</sub> and X need not even be defined on the same space.</em></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="relations">How the modes are related</h2>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Implications</span><h4>From the strongest to the weakest</h4>
+      <svg viewBox="0 0 520 210" role="img" aria-label="Almost sure and mean-square convergence imply convergence in probability, which implies convergence in distribution" style="width:100%;height:auto">
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+        <g font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" fill="var(--ink)">
+          <rect x="10" y="20" width="150" height="44" rx="8" fill="var(--code-bg)" stroke="var(--accent)"/><text x="85" y="47">Almost sure</text>
+          <rect x="10" y="140" width="150" height="44" rx="8" fill="var(--code-bg)" stroke="var(--accent)"/><text x="85" y="167">Mean square (L²)</text>
+          <rect x="205" y="80" width="130" height="44" rx="8" fill="var(--code-bg)" stroke="var(--accent)"/><text x="270" y="107">In probability</text>
+          <rect x="375" y="80" width="135" height="44" rx="8" fill="var(--code-bg)" stroke="var(--accent)"/><text x="442" y="107">In distribution</text>
+        </g>
+        <g stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#arrow)">
+          <path d="M160 48 L203 92"/><path d="M160 156 L203 114"/><path d="M335 102 L373 102"/>
+        </g>
+        <g font-family="system-ui, sans-serif" font-size="11" fill="var(--muted)" text-anchor="middle">
+          <text x="200" y="64">no converse</text><text x="200" y="150">Chebyshev</text><text x="354" y="140">equivalent if X is a constant</text>
+        </g>
+      </svg>
+      <p>L² ⇒ probability follows from Chebyshev's (Markov's) inequality: P(|X<sub>n</sub> − X| &gt; ε) ≤ E[(X<sub>n</sub> − X)²]/ε². Almost sure and L² convergence do not imply each other.</p></div>
+    <div class="kcard"><span class="tag">Counterexample 1</span><h4>In probability and L², but not almost surely</h4>
+      <canvas id="c-typewriter" width="560" height="260" aria-label="Typewriter sequence for a fixed outcome"></canvas>
+      <label>ω <input id="omega" type="number" value="0.3" min="0" max="0.999" step="0.05"></label>
+      <p>"Typewriter" sequence on Ω = [0, 1): an indicator of an interval of length 2<sup>−k</sup> that sweeps [0, 1) in each block of 2<sup>k</sup> steps. P(X<sub>n</sub> ≠ 0) = E[X<sub>n</sub>²] = 2<sup>−k</sup> → 0, but every ω is covered once per block, so X<sub>n</sub>(ω) = 1 infinitely often and never converges.</p>
+      <p class="stat" id="s-typewriter"></p></div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Counterexample 2</span><h4>Almost surely, but not in L²</h4>
+      <canvas id="c-spike" width="560" height="260" aria-label="Growing spikes for three outcomes"></canvas>
+      <p>X<sub>n</sub>(ω) = n if ω &lt; 1/n, else 0. For any ω &gt; 0 the spikes stop once n &gt; 1/ω (after n = 3, 14 and 83 for the three ω shown), so X<sub>n</sub> → 0 almost surely and in probability (P(X<sub>n</sub> ≠ 0) = 1/n). But E[X<sub>n</sub>²] = n² · (1/n) = n → ∞: rare but growing values prevent L² convergence.</p></div>
+    <div class="kcard"><span class="tag">Counterexample 3</span><h4>In distribution, but not in probability</h4>
+      <p>Let Z ~ N(0, 1) and X<sub>n</sub> = −Z for every n. By symmetry each X<sub>n</sub> has exactly the law N(0, 1), so X<sub>n</sub> → Z in distribution trivially. But |X<sub>n</sub> − Z| = 2|Z| does not shrink, and P(|X<sub>n</sub> − Z| &gt; ε) = P(|Z| &gt; ε/2) stays fixed: equal laws do not mean close values.</p>
+      <p><strong>The exception:</strong> when the limit is a constant c, convergence in distribution to c and in probability to c are equivalent. This is why the law of large numbers can be stated either way.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="lln-clt">Role in the LLN, the CLT and statistics</h2>
+  <div class="cards c3">
+    <div class="card"><h3>Weak law</h3><p>X̄<sub>n</sub> → μ <strong>in probability</strong>. With finite variance it follows from L²: E[(X̄<sub>n</sub> − μ)²] = σ²/n → 0, then Chebyshev. This is the case where L² convergence is the proof tool.</p></div>
+    <div class="card"><h3>Strong law</h3><p>X̄<sub>n</sub> → μ <strong>almost surely</strong>, for i.i.d. variables with finite mean (Kolmogorov). It is a statement about each trajectory: almost every infinite sequence of observations has averages that settle on μ.</p></div>
+    <div class="card"><h3>Central limit theorem</h3><p>√n (X̄<sub>n</sub> − μ)/σ → N(0, 1) <strong>in distribution</strong>. The standardized mean does not converge to a value at all: it keeps fluctuating, and only its law stabilizes. Convergence in distribution is the only mode that can express this.</p></div>
+    <div class="card"><h3>Consistency</h3><p>An estimator θ̂<sub>n</sub> is consistent if θ̂<sub>n</sub> → θ in probability (strongly consistent if a.s.); mean-square consistency (bias and variance → 0) is a common way to prove it. The sample mean and variance of Homework 5 are examples.</p></div>
+    <div class="card"><h3>Slutsky and the delta method</h3><p>If T<sub>n</sub> → T in distribution and S<sub>n</sub> → c in probability, then T<sub>n</sub>·S<sub>n</sub> → cT. This lets the unknown σ be replaced by the sample s in the CLT, which gives the t-statistic and confidence intervals. The delta method carries the CLT to smooth functions g(X̄<sub>n</sub>).</p></div>
+    <div class="card"><h3>Glivenko–Cantelli</h3><p>The empirical distribution function converges to the true F uniformly, almost surely. It is the strong-law statement behind the Kolmogorov–Smirnov distance used in Homework 4.</p></div>
+  </div>
+  <div class="split">
+    <div class="kcard"><span class="tag">Weak vs strong law</span><h4>Share of 1000 Rademacher paths with a deviation larger than ε</h4>
+      <canvas id="c-lln" width="560" height="300" aria-label="Weak and strong law deviation probabilities"></canvas>
+      <label>ε <input id="eps" type="number" value="0.1" min="0.02" max="0.5" step="0.02"></label>
+      <p class="stat" id="s-lln"></p></div>
+    <div class="kcard"><span class="tag">Reading the chart</span>
+      <p>The weak law says that P(|X̄<sub>n</sub> − μ| &gt; ε) → 0 (green). Almost sure convergence is equivalent to the stronger requirement that P(|X̄<sub>m</sub> − μ| &gt; ε for some m ≥ n) → 0 (amber): not only is a deviation unlikely at n, but no deviation happens afterwards.</p>
+      <p>With ε = 0.1 the green share is 0.754 at n = 10, 0.279 at n = 100, 0.026 at n = 500 and 0.002 at n = 1000. The amber share is always larger: 1.000, 0.586, 0.054 and 0.004 at the same n. Both tend to 0 here, as the strong law guarantees for i.i.d. data. In the typewriter sequence the green probability tends to 0 while the amber one stays at 1.</p>
+      <p>The amber event can only be checked up to m = 5000, so at the last points the two curves coincide by construction.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="sqrt-n">Why √n appears everywhere</h2>
+  <div class="cards c3">
+    <div class="card"><h3>Additivity of variance</h3><p>Var(X<sub>1</sub> + … + X<sub>n</sub>) = Σ Var(X<sub>i</sub>) + Σ<sub>i≠j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>). If the variables are independent, or just uncorrelated, the covariances vanish and Var(S<sub>n</sub>) = nσ².</p></div>
+    <div class="card"><h3>Standard deviations scale like √n</h3><p>Standard deviations do not add, variances do. So the sum spreads like σ√n, and the mean S<sub>n</sub>/n like σ/√n: dividing by n is too much and by 1 too little. Only S<sub>n</sub>/√n (or √n·(X̄ − μ)) keeps a fixed, non-zero spread, which is why the CLT is stated with √n.</p></div>
+    <div class="card"><h3>In statistical inference</h3><p>The standard error of the mean is σ/√n, estimated by s/√n, and a 95% confidence interval has width about 2·1.96·s/√n. Halving the error requires four times as many observations: precision grows only with the square root of the data.</p></div>
+  </div>
+  <div class="split">
+    <div class="kcard"><span class="tag">Independence matters</span><h4>Standard deviation of the mean of n variables with variance 1, both axes logarithmic</h4>
+      <canvas id="c-sqrt" width="560" height="300" aria-label="Standard deviation of the mean against n for independent and correlated variables"></canvas>
+      <label>Correlation ρ <input id="rho" type="number" value="0.1" min="0.01" max="0.9" step="0.05"></label>
+      <p class="stat" id="s-sqrt"></p></div>
+    <div class="kcard"><span class="tag">What the simulation shows</span>
+      <p>Each point uses 2000 repetitions. For independent variables the standard deviation of the mean is 0.313 at n = 10, 0.0996 at n = 100 and 0.0311 at n = 1000, on the line 1/√n.</p>
+      <p>With a common component (X<sub>i</sub> = √ρ·W + √(1 − ρ)·Z<sub>i</sub>, so every pair has correlation ρ), the covariances add n(n − 1)ρ to the variance of the sum, and Var(X̄<sub>n</sub>) = (1 + (n − 1)ρ)/n → ρ. With ρ = 0.1 the simulated values are 0.437, 0.329 and 0.308, approaching √0.1 ≈ 0.316: more data stop helping, and the law of large numbers itself fails.</p>
+      <p>In security data this happens when observations share a cause, such as attacks from the same campaign or logs from the same misconfigured server.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="bayes">Conditional probability and Bayes' theorem</h2>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Conditional probability</span><h4>Restricting to what is known</h4>
+      <p class="formula">P(A | B) = P(A ∩ B) / P(B), P(B) &gt; 0</p>
+      <p>In probability theory it is a definition: B becomes the new sample space. In statistics it is how information is used: the conditional frequencies of Homework 7 estimate P(F | X), and independence means P(A | B) = P(A).</p></div>
+    <div class="kcard"><span class="tag">Bayes' theorem</span><h4>Reversing the condition</h4>
+      <p class="formula">P(H | D) = P(D | H) · P(H) / P(D)</p>
+      <p>with P(D) = Σ<sub>j</sub> P(D | H<sub>j</sub>) P(H<sub>j</sub>) by the law of total probability. It follows from writing P(H ∩ D) in two ways, and turns the probability of the data given a hypothesis into the probability of the hypothesis given the data.</p></div>
+    <div class="kcard"><span class="tag">Inference</span><h4>Prior × likelihood ∝ posterior</h4>
+      <p class="formula">π(θ | x) ∝ L(θ; x) · π(θ)</p>
+      <p><strong>Prior</strong> π(θ): what is believed about θ before the data. <strong>Likelihood</strong> L(θ; x) = f(x | θ): how probable the observed data are for each θ; it is not a distribution over θ. <strong>Posterior</strong> π(θ | x): the updated belief, which becomes the prior for the next data. This sequential updating is the core of Bayesian inference.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="alarm">Example 1: is this alarm a real attack?</h2>
+  <p>An intrusion detection system flags events. The prior is the share of events that are attacks, and the likelihood is given by the detector: the probability of an alarm for an attack (detection rate) and for a benign event (false-positive rate).</p>
+  <div class="panel">
+    <div class="controls">
+      <label>Prior P(attack) % <input id="prior" type="number" value="0.1" min="0.001" max="50" step="0.05"></label>
+      <label>Detection rate % <input id="sens" type="number" value="99" min="1" max="100"></label>
+      <label>False-positive rate % <input id="fpr" type="number" value="1" min="0.001" max="99" step="0.1"></label>
+    </div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Natural frequencies</span><h4>What happens to 100,000 events</h4><dl class="kv" id="a-tree"></dl>
+      <h4>Repeated independent alarms</h4><ul class="chips" id="a-updates"></ul></div>
+    <div class="kcard"><span class="tag">Posterior against prior</span><h4>P(attack | alarm) for the current detector</h4><canvas id="c-alarm" width="560" height="280" aria-label="Posterior probability of an attack against the prior"></canvas></div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">The base-rate effect</span><p>With a prior of 0.1%, 99% detection and 1% false positives, only 9.02% of the alarms are real attacks: among 100,000 events there are 99 detected attacks and 999 false alarms. The accuracy of the detector is not the probability that an alarm is right; ignoring the prior (the base-rate fallacy) overstates it tenfold. An absence of alarm, instead, is very reassuring: P(attack | no alarm) ≈ 10⁻⁵.</p></div>
+    <div class="kcard"><span class="tag">Updating</span><p>The posterior after one alarm is the prior for the next. If a second, independent detector also fires, the probability rises from 9.02% to 90.75%. This is why security teams correlate alerts from different sources instead of acting on a single one. The assumption that the alarms are conditionally independent is essential: two detectors with the same blind spot add little.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="estimation">Example 2: estimating a click probability</h2>
+  <p>A phishing simulation sends emails and records whether each one is clicked. The unknown parameter is the click probability p (the data are generated with p = 0.15, seed 2026). A Beta(a, b) prior combined with a binomial likelihood gives a Beta(a + k, b + n − k) posterior; the page computes it numerically on a grid, as posterior ∝ prior × likelihood.</p>
+  <div class="panel">
+    <div class="controls">
+      <label>Prior <select id="priorSel" style="width:auto">
+        <option value="flat">Flat Beta(1, 1)</option>
+        <option value="informed">Informed Beta(3, 17), mean 0.15</option>
+        <option value="wrong">Wrong Beta(16, 4), mean 0.80</option>
+      </select></label>
+      <label>Emails observed (n) <input id="trials" type="number" value="20" min="1" max="500"></label>
+    </div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Prior, likelihood, posterior</span><h4>Densities over p (the likelihood is rescaled to area 1)</h4><canvas id="c-beta" width="560" height="300" aria-label="Prior, likelihood and posterior densities"></canvas><dl class="kv" id="b-stats"></dl></div>
+    <div class="kcard"><span class="tag">Influence of the prior</span><h4>Posterior mean against the number of emails, for the three priors</h4><canvas id="c-shrink" width="560" height="300" aria-label="Posterior mean against the number of observations for three priors"></canvas>
+      <p>The posterior mean (a + k)/(a + b + n) is a weighted average of the prior mean and the observed rate k/n, with weights a + b and n: the prior counts as a + b imaginary observations.</p></div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Few data</span><p>After 20 emails with 4 clicks (k/n = 0.20), the posterior mean is 0.227 with the flat prior (interval 0.083–0.419), 0.175 with the informed prior (0.075–0.305) and 0.500 with the wrong prior (0.347–0.652). With little data the conclusion depends strongly on the prior: a good prior narrows the interval, a wrong one biases it.</p></div>
+    <div class="kcard"><span class="tag">Many data</span><p>After 500 emails with 75 clicks the three posterior means are 0.151, 0.150 and 0.175, and the flat and informed intervals are both about 0.12–0.18. As n grows the likelihood dominates and the priors are forgotten, faster when they hold few imaginary observations: the wrong prior is worth 20 emails and is still visible.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="discussion">Advantages, limitations and influence on conclusions</h2>
+  <div class="cards c3">
+    <div class="card"><h3>Advantages</h3><p>Prior knowledge (past campaigns, expert estimates, base rates) is used explicitly. The result is a full distribution, so statements like "P(p &gt; 0.2 | data)" are direct. Updating is natural and sequential, and it works with small samples, where a rate like 0/5 would otherwise give the useless estimate 0.</p></div>
+    <div class="card"><h3>Limitations</h3><p>The prior is a choice, and with few data it can drive the conclusion, as the wrong prior shows. "Non-informative" priors are not unique. The likelihood must describe the data correctly (independence is again an assumption), and posteriors without a closed form need numerical methods such as grids or Markov chain Monte Carlo.</p></div>
+    <div class="card"><h3>Influence and good practice</h3><p>A 95% credible interval says that p lies in it with posterior probability 0.95, while a confidence interval is a statement about the procedure over repeated samples. With large n and reasonable priors the two often agree. Good practice: justify the prior, report a sensitivity analysis with other priors, and check that the conclusion survives.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="conclusions">Conclusions</h2>
+  <p>Almost sure, mean-square, in probability and in distribution are different statements: the first two imply the third, which implies the fourth, and simulated counterexamples show that the converses fail. The weak law lives in probability, the strong law almost surely, and the central limit theorem in distribution, with the scaling √n coming from the additivity of variance for uncorrelated observations; with correlation the precision of the mean stops improving. Bayes' theorem combines a prior with the likelihood of the data into a posterior: the alarm example shows how much the prior matters, and the estimation example shows how data gradually overwhelm it.</p>
+  </section>
+</main>
+<footer>
+  <p>Matteo Miano · Student ID 2117312 · Sapienza University of Rome · Master's Degree in Cybersecurity · Statistics 2026/27</p>
+  <p>Toy examples for educational purposes. Never use a real seed phrase or private key.</p>
+</footer>
+<script src="../site.js"></script>
+<script src="../js/random.js"></script>
+<script src="../js/stats.js"></script>
+<script src="../js/format.js"></script>
+<script src="../js/charts.js"></script>
+<script src="convergence.js"></script>
+<script src="bayes.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

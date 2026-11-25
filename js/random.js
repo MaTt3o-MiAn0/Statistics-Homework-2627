@@ -10,3 +10,10 @@ function createRandom(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+// Standard normal draw from two uniform draws (Box–Muller transform).
+function normalSample(random) {
+  const u = 1 - random(); // in (0, 1], so the logarithm is finite
+  const v = random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
