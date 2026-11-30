@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 9: Correlation and regression</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">Home</a><span>/</span><span class="brand">Homework 9: Correlation and regression</span></header>
+<main>
+  <div class="hero small">
+    <p class="eyebrow">Homework 9 · Regression</p>
+    <h1>Correlation and regression</h1>
+    <p class="lead">The least-squares line, its twin obtained by exchanging the roles of the variables, the correlation coefficient as their geometric mean, and why independence implies uncorrelation but not the reverse.</p>
+  </div>
+  <nav class="toc" id="toc" aria-label="Contents"></nav>
+
+  <section>
+  <h2 id="summary">Summary</h2>
+  <p>The correlation coefficient r measures how close a cloud of points is to a straight line. Solving the least-squares problem gives the regression line of Y on X, y = a + b x, with b = σ<sub>xy</sub>/σ²<sub>x</sub> and a = ȳ − b x̄. Exchanging the roles of the variables gives a second line, x = a′ + b′ y, with b′ = σ<sub>xy</sub>/σ²<sub>y</sub>. The two slopes multiply to r², so r is their geometric mean, with their common sign. The page computes everything for any dataset and checks the identity numerically.</p>
+  <p>Finally it proves that independent variables are uncorrelated, and shows with X and X² that the converse is false: correlation only measures linear dependence.</p>
+  <h3>Results of the current run</h3>
+  <ul class="runlist" id="runSummary"><li>Computing…</li></ul>
+  </section>
+
+  <section>
+  <h2 id="correlation">Correlation</h2>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Covariance</span><h4>How x and y move together</h4>
+      <p class="formula">σ<sub>xy</sub> = (1/n) Σ (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</p>
+      <p>Points above both means or below both contribute positively, mixed points negatively. Its size depends on the units of x and y, so it cannot tell how strong the relation is.</p></div>
+    <div class="kcard"><span class="tag">Correlation</span><h4>Covariance without units</h4>
+      <p class="formula">r = σ<sub>xy</sub> / (σ<sub>x</sub> σ<sub>y</sub>)</p>
+      <p>By the Cauchy–Schwarz inequality |σ<sub>xy</sub>| ≤ σ<sub>x</sub>σ<sub>y</sub>, so −1 ≤ r ≤ 1, with |r| = 1 exactly when all points lie on a line. r does not change if x or y are rescaled or shifted (with a positive factor).</p></div>
+    <div class="kcard"><span class="tag">What r measures</span><h4>Only linear association</h4>
+      <p>r close to 0 means no linear trend, not no relation. The four datasets of Anscombe's quartet, available below, all have r ≈ 0.816 and the same line y ≈ 3 + 0.5x, but one is curved, one has an outlier and one is driven by a single point: always look at the plot.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="least-squares">Solving the regression problem</h2>
+  <div class="cards c3">
+    <div class="card"><h3>The problem</h3><p>Find the line y = a + b x that minimizes the sum of squared vertical distances</p><p class="formula">S(a, b) = Σ (y<sub>i</sub> − a − b x<sub>i</sub>)²</p><p>S is a convex quadratic function of (a, b), so its minimum is where both partial derivatives vanish.</p></div>
+    <div class="card"><h3>The intercept a</h3><p>∂S/∂a = −2 Σ (y<sub>i</sub> − a − b x<sub>i</sub>) = 0 gives Σ y<sub>i</sub> = n a + b Σ x<sub>i</sub>, that is</p><p class="formula">a = ȳ − b x̄</p><p>The line always passes through the point of means (x̄, ȳ).</p></div>
+    <div class="card"><h3>The slope b</h3><p>Substituting a, S = Σ ((y<sub>i</sub> − ȳ) − b (x<sub>i</sub> − x̄))². Then ∂S/∂b = 0 gives Σ (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) = b Σ (x<sub>i</sub> − x̄)², that is</p><p class="formula">b = σ<sub>xy</sub> / σ²<sub>x</sub> = r · σ<sub>y</sub>/σ<sub>x</sub></p></div>
+    <div class="card"><h3>The second line</h3><p>Minimizing the horizontal distances Σ (x<sub>i</sub> − a′ − b′ y<sub>i</sub>)² instead, the same steps give the regression of X on Y:</p><p class="formula">b′ = σ<sub>xy</sub> / σ²<sub>y</sub>, a′ = x̄ − b′ ȳ</p><p>It also passes through (x̄, ȳ). It is not the first line solved for x: that would have slope 1/b.</p></div>
+    <div class="card"><h3>r as a geometric mean</h3><p class="formula">b · b′ = σ²<sub>xy</sub> / (σ²<sub>x</sub> σ²<sub>y</sub>) = r²</p><p>b, b′ and r all have the sign of σ<sub>xy</sub>, so r = ±√(b · b′) with that sign. The two lines coincide only when |r| = 1 (then b′ = 1/b), and they are perpendicular, parallel to the axes, when r = 0.</p></div>
+    <div class="card"><h3>Explained variance</h3><p>The residual sum of squares of the line of Y on X equals n σ²<sub>y</sub> (1 − r²), so</p><p class="formula">R² = 1 − SS<sub>res</sub> / SS<sub>tot</sub> = r²</p><p>r² is the share of the variance of y explained by the linear relation with x. Since |b′| ≤ 1/|b|, each line predicts values closer to the mean than the data: regression toward the mean.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="both-lines">Both regression lines on a dataset</h2>
+  <div class="panel">
+    <div class="controls">
+      <label>Dataset <select id="dataset" style="width:auto">
+        <option value="servers">Open ports × vulnerabilities (simulated, 200 servers)</option>
+        <option value="anscombe1">Anscombe I (real, linear)</option>
+        <option value="anscombe2">Anscombe II (real, curved)</option>
+        <option value="anscombe3">Anscombe III (real, one outlier)</option>
+        <option value="anscombe4">Anscombe IV (real, one leverage point)</option>
+        <option value="custom">Your own data</option>
+      </select></label>
+      <button id="analyze" type="button">Analyze</button>
+    </div>
+    <div id="custom-box" hidden>
+      <label for="custom">One pair per line, "x, y":</label>
+      <textarea id="custom">1, 2
+2, 3
+3, 5
+4, 4
+5, 6</textarea>
+    </div>
+    <p class="msg" id="message" role="status"></p>
+    <p class="legend">The simulated dataset has 200 servers drawn from a bivariate normal law with correlation 0.7 (seed 2026). Anscombe's quartet: F. J. Anscombe, The American Statistician 27 (1973).</p>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Scatter plot</span><h4>Data, the two regression lines and the point of means</h4><canvas id="c-scatter" width="560" height="340" aria-label="Scatter plot with the two regression lines"></canvas></div>
+    <div class="kgrid k1">
+      <div class="kcard"><span class="tag">Results</span><h4>Moments, correlation and lines</h4><dl class="kv" id="results"></dl></div>
+      <div class="kcard"><span class="tag">Verification</span><h4>Is r the geometric mean of b and b′?</h4><dl class="kv" id="check"></dl></div>
+    </div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Simulated servers</span><p>With the default dataset r = 0.6677. The regression of Y on X is y = 3.773 + 0.4212 x and the regression of X on Y is x = 6.949 + 1.058 y. Their slopes multiply to 0.4459, which is exactly r² (0.6677² = 0.4459), so √(b · b′) = 0.6677 = r. The sample r is a little below the 0.7 used to simulate the data, as expected with 200 points.</p></div>
+    <div class="kcard"><span class="tag">Anscombe's quartet</span><p>All four datasets give r ≈ 0.816, b ≈ 0.500, b′ ≈ 1.333 and b · b′ ≈ 0.666 = r². The identity holds every time, because it is algebra, not a property of the data. But only dataset I is well described by a line: the numbers are the same, the pictures are not.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="exploration">How the lines move with the correlation</h2>
+  <div class="split">
+    <div class="kcard"><span class="tag">Exploration</span><h4>200 standardized points from a bivariate normal law with correlation ρ</h4>
+      <canvas id="c-explore" width="560" height="320" aria-label="Simulated data with the two regression lines"></canvas>
+      <label>ρ <input id="rho" type="number" value="0.6" min="-0.99" max="0.99" step="0.1"></label>
+      <p class="stat" id="s-explore"></p></div>
+    <div class="kcard"><span class="tag">What to look for</span>
+      <p>For standardized variables (σ<sub>x</sub> = σ<sub>y</sub> = 1) both theoretical slopes are equal to ρ: the line of Y on X has slope ρ, the line of X on Y has slope 1/ρ in the (x, y) plane. In a sample they differ a little, because the sample variances are not exactly 1: with ρ = 0.6 the simulated data give r = 0.553, b = 0.524 and b′ = 0.584, and the lines form an angle of 32.1°.</p>
+      <p>As |ρ| grows towards 1 the two lines close like scissors and meet when the points lie on a line. At ρ = 0 they open, in theory, to a right angle: the line of Y on X is horizontal (y = ȳ) and the line of X on Y is vertical (x = x̄). The simulated sample with ρ = 0 still has r = −0.096 by chance, so the angle is 79°. The best prediction of one variable is then just its mean, whatever the other variable is.</p>
+      <p>A negative ρ gives negative slopes, and r = −√(b · b′).</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="independence">Independence implies uncorrelation</h2>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Claim</span><h4>If X and Y are independent, Cov(X, Y) = 0</h4>
+      <p>We assume finite variances, so that every expectation below exists. Since Cov(X, Y) = E[XY] − E[X]E[Y], it is enough to prove that E[XY] = E[X] E[Y].</p></div>
+    <div class="kcard"><span class="tag">Proof, discrete case</span><h4>The joint law factorizes</h4>
+      <p>Independence means P(X = x, Y = y) = P(X = x) P(Y = y) for every x, y. Then</p>
+      <p>E[XY] = Σ<sub>x</sub> Σ<sub>y</sub> x y P(X = x) P(Y = y) = (Σ<sub>x</sub> x P(X = x)) (Σ<sub>y</sub> y P(Y = y)) = E[X] E[Y].</p>
+      <p>The double sum splits into a product because each term is a product of a factor depending only on x and one depending only on y.</p></div>
+    <div class="kcard"><span class="tag">Proof, continuous case</span><h4>The joint density factorizes</h4>
+      <p>With densities, independence means f<sub>X,Y</sub>(x, y) = f<sub>X</sub>(x) f<sub>Y</sub>(y), and by Fubini's theorem</p>
+      <p>E[XY] = ∫∫ x y f<sub>X</sub>(x) f<sub>Y</sub>(y) dx dy = (∫ x f<sub>X</sub>(x) dx)(∫ y f<sub>Y</sub>(y) dy) = E[X] E[Y].</p>
+      <p>So Cov(X, Y) = 0 and ρ = 0. ∎</p></div>
+  </div>
+  <div class="split">
+    <div class="kcard"><span class="tag">The converse is false</span><h4>Y = X²: completely dependent, yet uncorrelated</h4>
+      <canvas id="c-parabola" width="560" height="300" aria-label="Scatter plot of X against X squared"></canvas>
+      <p class="stat" id="s-parabola"></p></div>
+    <div class="kgrid k1">
+      <div class="kcard"><span class="tag">Exact counterexample</span><p>Let X take the values −1, 0, 1 with probability 1/3 each and Y = X². Then E[X] = 0 and E[XY] = E[X³] = 0, so Cov(X, Y) = 0. But P(Y = 0 | X = 0) = 1 while P(Y = 0) = 1/3, so X and Y are not independent. The same happens for any X symmetric around 0, as the simulation with X ~ N(0, 1) shows.</p></div>
+      <div class="kcard"><span class="tag">When the converse holds</span><p>If (X, Y) is jointly normal, uncorrelated implies independent, because the joint density then factorizes when ρ = 0. For two variables that each take only two values, uncorrelated also implies independent. In general, independence requires that E[g(X) h(Y)] = E[g(X)] E[h(Y)] for all functions g and h, while uncorrelation only checks g(x) = x and h(y) = y.</p></div>
+      <div class="kcard"><span class="tag">Correlation and causality</span><p>As in Homework 7, a large r shows association, not cause: in the server data both quantities may grow with the size of the machine. Regression gives the best linear prediction of y from x, not the effect of changing x.</p></div>
+    </div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="conclusions">Conclusions</h2>
+  <p>Least squares has a closed-form solution: b = σ<sub>xy</sub>/σ²<sub>x</sub> and a = ȳ − b x̄, and exchanging the variables gives b′ = σ<sub>xy</sub>/σ²<sub>y</sub> and a′ = x̄ − b′ ȳ. Both lines go through the point of means, and their slopes multiply to r², so the correlation coefficient is their geometric mean with their common sign, as verified on every dataset. Independence implies uncorrelation because the expectation of a product of independent variables factorizes; the converse fails because r only sees linear relations, as Y = X² shows.</p>
+  </section>
+</main>
+<footer>
+  <p>Matteo Miano · Student ID 2117312 · Sapienza University of Rome · Master's Degree in Cybersecurity · Statistics 2026/27</p>
+  <p>Toy examples for educational purposes. Never use a real seed phrase or private key.</p>
+</footer>
+<script src="../site.js"></script>
+<script src="../js/random.js"></script>
+<script src="../js/format.js"></script>
+<script src="../js/charts.js"></script>
+<script src="datasets.js"></script>
+<script src="regression.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
