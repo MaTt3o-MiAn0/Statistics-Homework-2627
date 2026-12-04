@@ -323,3 +323,63 @@ function barChartHtml(values, options = {}) {
   const chart = `<div class="vbars">${bars.join("")}</div>`;
   return options.title ? `<div class="chart"><h4>${options.title}</h4>${chart}</div>` : chart;
 }
+
+// Histogram of `values` as a density over [low, high], with a theoretical density curve on top.
+// options: { low, high, bins, density(x), label }
+function drawDensityHistogram(canvas, values, options) {
+  const context = clearCanvas(canvas);
+  const width = canvas.width;
+  const height = canvas.height;
+  const left = 12;
+  const right = 12;
+  const top = 14;
+  const bottom = 34;
+  const { low, high, bins } = options;
+  const binWidth = (high - low) / bins;
+
+  const counts = new Array(bins).fill(0);
+  for (const value of values) {
+    const bin = Math.floor((value - low) / binWidth);
+    if (bin >= 0 && bin < bins) {
+      counts[bin]++;
+    }
+  }
+  const densities = counts.map((count) => count / (values.length * binWidth));
+  const curve = [];
+  for (let step = 0; step <= 200; step++) {
+    const x = low + ((high - low) * step) / 200;
+    curve.push([x, options.density(x)]);
+  }
+  const peak = Math.max(...densities, ...curve.map((point) => point[1])) * 1.1;
+  const toX = (x) => left + ((x - low) / (high - low)) * (width - left - right);
+  const toY = (y) => height - bottom - (y / peak) * (height - bottom - top);
+
+  context.fillStyle = cssColor("--accent");
+  context.globalAlpha = 0.6;
+  densities.forEach((density, i) => {
+    const x = toX(low + i * binWidth);
+    const barWidth = Math.max(1, toX(low + (i + 1) * binWidth) - x - 1);
+    context.fillRect(x, toY(density), barWidth, height - bottom - toY(density));
+  });
+  context.globalAlpha = 1;
+
+  context.strokeStyle = cssColor("--ink");
+  context.lineWidth = 2;
+  context.beginPath();
+  curve.forEach(([x, y], i) => {
+    if (i === 0) {
+      context.moveTo(toX(x), toY(y));
+    } else {
+      context.lineTo(toX(x), toY(y));
+    }
+  });
+  context.stroke();
+
+  context.fillStyle = cssColor("--muted");
+  context.textAlign = "left";
+  context.fillText(formatNumber(low, 3), left, height - bottom + 14);
+  context.textAlign = "right";
+  context.fillText(formatNumber(high, 3), width - right, height - bottom + 14);
+  context.textAlign = "center";
+  context.fillText(options.label, width / 2, height - 6);
+}

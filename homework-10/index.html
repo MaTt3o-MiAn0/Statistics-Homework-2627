@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 10: Poisson process and parabolic regression</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">Home</a><span>/</span><span class="brand">Homework 10: Poisson process and parabolic regression</span></header>
+<main>
+  <div class="hero small">
+    <p class="eyebrow">Homework 10 · Processes and regression</p>
+    <h1>Poisson process and parabolic regression</h1>
+    <p class="lead">Arrival and interarrival times of a Poisson process, simulated and proved, and the coefficient of determination when the regression line becomes a parabola.</p>
+  </div>
+  <nav class="toc" id="toc" aria-label="Contents"></nav>
+
+  <section>
+  <h2 id="summary">Summary</h2>
+  <p>Exercise 1 simulates a Poisson process of rate λ by adding independent exponential gaps, and compares the empirical distributions with the theory: the interarrival times are Exp(λ), the k-th arrival time is Gamma(k, λ) and the number of arrivals in [0, T] is Poisson(λT). The three results are proved from the definition of the process.</p>
+  <p>Exercise 2 fits a parabola y = a + b x + c x² by least squares and compares it with the straight line of Homework 9. For the line R² = r²; for the parabola R² is at least r² and equals the squared correlation between the data and the fitted values, and it coincides with r² only when the quadratic coefficient is exactly zero.</p>
+  <h3>Results of the current run</h3>
+  <ul class="runlist" id="runSummary"><li>Computing…</li></ul>
+  </section>
+
+  <section>
+  <h2 id="poisson-process">Ex. 1: the Poisson process</h2>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Definition</span><h4>A counting process N(t)</h4>
+      <p>N(t) counts the events (connections, alerts, failures) in [0, t]. It is a Poisson process of rate λ &gt; 0 if</p>
+      <p>1. N(0) = 0;<br>2. counts in disjoint intervals are independent (independent increments);<br>3. N(s + t) − N(s) ~ Poisson(λt) for every s, t ≥ 0 (stationary increments).</p></div>
+    <div class="kcard"><span class="tag">Times</span><h4>Arrival and interarrival times</h4>
+      <p>S<sub>n</sub> is the time of the n-th arrival and T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub> (with S<sub>0</sub> = 0) the n-th interarrival time, so S<sub>n</sub> = T<sub>1</sub> + … + T<sub>n</sub>. The events N(t) ≥ n and S<sub>n</sub> ≤ t are the same: at least n arrivals by time t.</p></div>
+    <div class="kcard"><span class="tag">Simulation</span><h4>Inversion of the exponential law</h4>
+      <p>If U is uniform on (0, 1], T = −ln(U)/λ has P(T ≤ x) = P(U ≥ e<sup>−λx</sup>) = 1 − e<sup>−λx</sup>, so T ~ Exp(λ). The process is built by adding such independent gaps; checking that N(T) then comes out Poisson(λT) also checks the converse of Theorem 2.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="proofs">The theoretical results</h2>
+  <div class="cards c3">
+    <div class="card"><h3>Theorem 1: T₁ ~ Exp(λ)</h3><p>The first arrival comes after t exactly when there is no arrival in [0, t]:</p><p class="formula">P(T₁ &gt; t) = P(N(t) = 0) = e<sup>−λt</sup></p><p>So F(t) = 1 − e<sup>−λt</sup> and f(t) = λe<sup>−λt</sup>: exponential with mean 1/λ and variance 1/λ².</p></div>
+    <div class="card"><h3>Theorem 2: the gaps are i.i.d. Exp(λ)</h3><p>Given the first n arrivals, with S<sub>n</sub> = s, the next gap exceeds t when there is no arrival in (s, s + t]. By independent increments this does not depend on what happened before s, and by stationarity</p><p class="formula">P(T<sub>n+1</sub> &gt; t | T₁, …, T<sub>n</sub>) = P(N(s + t) − N(s) = 0) = e<sup>−λt</sup></p><p>So T<sub>n+1</sub> is Exp(λ) and independent of the previous gaps. (Conditioning on the event S<sub>n</sub> = s, which has probability 0, is made rigorous with the strong Markov property.)</p></div>
+    <div class="card"><h3>Theorem 3: S<sub>n</sub> ~ Gamma(n, λ)</h3><p>Since S<sub>n</sub> ≤ t means N(t) ≥ n,</p><p class="formula">P(S<sub>n</sub> ≤ t) = 1 − Σ<sub>j=0</sub><sup>n−1</sup> e<sup>−λt</sup>(λt)<sup>j</sup>/j!</p><p>Differentiating, each term gives λe<sup>−λt</sup>(λt)<sup>j</sup>/j! − λe<sup>−λt</sup>(λt)<sup>j−1</sup>/(j − 1)!, and the sum telescopes to</p><p class="formula">f(t) = λe<sup>−λt</sup>(λt)<sup>n−1</sup>/(n − 1)!</p><p>the Gamma (Erlang) density, with mean n/λ and variance n/λ², the sum of n means and n variances of Theorem 2.</p></div>
+    <div class="card"><h3>Memorylessness</h3><p>The exponential law is the only continuous law with P(T &gt; s + t | T &gt; s) = P(T &gt; t) = e<sup>−λt</sup>. Having waited s units without an arrival does not shorten the remaining wait, which is the time version of independent increments.</p></div>
+    <div class="card"><h3>Second proof of Theorem 3</h3><p>By Theorem 2 S<sub>n</sub> is a sum of n independent Exp(λ) variables. Each has moment generating function λ/(λ − u) for u &lt; λ, so S<sub>n</sub> has (λ/(λ − u))<sup>n</sup>, which is the moment generating function of Gamma(n, λ). Uniqueness of the moment generating function gives the same law.</p></div>
+    <div class="card"><h3>Counts are Poisson</h3><p>N(T) ~ Poisson(λT) by definition, so E[N(T)] = Var(N(T)) = λT. In the simulation N(T) is obtained from the exponential gaps, so its agreement with Poisson(λT) is a check, not an assumption.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="simulation">Simulation against theory</h2>
+  <div class="panel">
+    <div class="controls">
+      <label>Rate λ <input id="rate" type="number" value="2" min="0.1" max="20" step="0.5"></label>
+      <label>Horizon T <input id="horizon" type="number" value="10" min="1" max="100"></label>
+      <label>Arrival index k <input id="k" type="number" value="5" min="1" max="20"></label>
+      <label>Replications <input id="reps" type="number" value="2000" min="100" max="10000" step="100"></label>
+      <label>Random seed <input id="seed" type="number" value="2026"></label>
+      <button id="runProcess" type="button">Simulate</button>
+    </div>
+    <p class="legend">Each replication records its first k interarrival times, the k-th arrival time and N(T). The numbers quoted in the text refer to the default values (λ = 2, T = 10, k = 5, 2000 replications, seed 2026).</p>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">One trajectory</span><h4>N(t) jumps by 1 at every arrival</h4><canvas id="c-path" width="560" height="280" aria-label="One trajectory of the Poisson process"></canvas><p class="stat" id="s-path"></p></div>
+    <div class="kcard"><span class="tag">Interarrival times</span><h4>Histogram of T<sub>i</sub> with the Exp(λ) density</h4><canvas id="c-gaps" width="560" height="280" aria-label="Histogram of interarrival times"></canvas><p class="stat" id="s-gaps"></p></div>
+    <div class="kcard"><span class="tag">Arrival times</span><h4>Histogram of S<sub>k</sub> with the Gamma(k, λ) density</h4><canvas id="c-arrival" width="560" height="280" aria-label="Histogram of the k-th arrival time"></canvas><p class="stat" id="s-arrival"></p></div>
+    <div class="kcard"><span class="tag">Counts</span><h4>Frequencies of N(T) with the Poisson(λT) probabilities</h4><canvas id="c-counts" width="560" height="280" aria-label="Frequencies of the number of arrivals"></canvas><p class="stat" id="s-counts"></p></div>
+  </div>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Interarrival times</span><p>With the default settings the 10,000 gaps have mean 0.4988 and variance 0.2473, against 1/λ = 0.5 and 1/λ² = 0.25. The Kolmogorov–Smirnov distance from Exp(2) is 0.0069, below the 5% critical value 0.0136: the data are compatible with the exponential law.</p></div>
+    <div class="kcard"><span class="tag">Arrival times</span><p>The 2000 values of S₅ have mean 2.4938 and variance 1.2540, against k/λ = 2.5 and k/λ² = 1.25. The distance from Gamma(5, 2) is 0.0140, below 0.0304. The histogram is skewed to the right, and it becomes more symmetric as k grows, as the central limit theorem predicts for a sum of k gaps.</p></div>
+    <div class="kcard"><span class="tag">Counts</span><p>N(10) has sample mean 19.95 and sample variance 20.06, both close to λT = 20, and its frequencies follow the Poisson(20) probabilities. Mean equal to variance is the signature of the Poisson law.</p></div>
+  </div>
+  <div class="kcard"><span class="tag">A sampling pitfall</span><p>Collecting every gap that ends inside [0, T] looks natural, but it is biased: the last, unfinished gap is dropped, and long gaps are the most likely to be cut. The average of the recorded gaps is then below 1/λ. This is why the simulation records the first k gaps of every replication, letting each replication run past T when needed.</p><p class="stat" id="s-bias"></p></div>
+  </section>
+
+  <section>
+  <h2 id="parabola">Ex. 2: regression with a parabola</h2>
+  <div class="cards c3">
+    <div class="card"><h3>The problem</h3><p>Find a, b, c that minimize</p><p class="formula">S(a, b, c) = Σ (y<sub>i</sub> − a − b x<sub>i</sub> − c x<sub>i</sub>²)²</p><p>The model is still linear in the coefficients, so least squares works exactly as for the line, with three unknowns instead of two.</p></div>
+    <div class="card"><h3>Normal equations</h3><p>Setting ∂S/∂a = ∂S/∂b = ∂S/∂c = 0 gives</p><p>Σy = na + bΣx + cΣx²<br>Σxy = aΣx + bΣx² + cΣx³<br>Σx²y = aΣx² + bΣx³ + cΣx⁴</p><p>The page solves this 3 × 3 system by Gaussian elimination, after centering x to keep the sums of powers small.</p></div>
+    <div class="card"><h3>R²</h3><p class="formula">R² = 1 − SS<sub>res</sub>/SS<sub>tot</sub></p><p>With an intercept the residuals have mean 0 and are orthogonal to the fitted values, so SS<sub>tot</sub> = SS<sub>reg</sub> + SS<sub>res</sub>, and R² = SS<sub>reg</sub>/SS<sub>tot</sub> is the share of the variance of y explained by the model, between 0 and 1.</p></div>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>Dataset <select id="dataset" style="width:auto">
+        <option value="latency">Server load × response time (simulated, curved)</option>
+        <option value="symmetric">Symmetric parabola y = x² + noise (simulated)</option>
+        <option value="linear">Straight line y = 2 + 0.8x + noise (simulated)</option>
+        <option value="anscombe1">Anscombe I (real, linear)</option>
+        <option value="anscombe2">Anscombe II (real, curved)</option>
+        <option value="custom">Your own data</option>
+      </select></label>
+      <button id="analyze" type="button">Fit</button>
+    </div>
+    <div id="custom-box" hidden>
+      <label for="custom">One pair per line, "x, y":</label>
+      <textarea id="custom">1, 2.1
+2, 3.9
+3, 9.2
+4, 15.8
+5, 25.3</textarea>
+    </div>
+    <p class="msg" id="message" role="status"></p>
+    <p class="legend">The simulated datasets have 60 points with normal noise (seed 2026). Anscombe's quartet: F. J. Anscombe, The American Statistician 27 (1973).</p>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Fits</span><h4>Data, least-squares line and least-squares parabola</h4><canvas id="c-fit" width="560" height="340" aria-label="Data with the fitted line and parabola"></canvas></div>
+    <div class="kcard"><span class="tag">Coefficients and R²</span><h4>Line against parabola</h4><dl class="kv" id="fits"></dl></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="r-squared">R² and the Pearson coefficient</h2>
+  <div class="kgrid">
+    <div class="kcard"><span class="tag">Linear case</span><h4>R² = r²</h4><p>For the line, SS<sub>res</sub> = SS<sub>tot</sub>(1 − r²) (Homework 9), so R² is the square of the correlation between x and y. The relation is symmetric: regressing x on y gives the same R².</p></div>
+    <div class="kcard"><span class="tag">Parabola</span><h4>R² ≥ r²</h4><p>The line is the parabola with c = 0, and least squares minimizes SS<sub>res</sub> over a larger set of curves, so SS<sub>res</sub> cannot increase: R²<sub>parabola</sub> ≥ R²<sub>line</sub> = r². R² is no longer a correlation between x and y; it is the square of the multiple correlation R = corr(y, ŷ), because Cov(y, ŷ) = Var(ŷ) when the residuals are orthogonal to ŷ.</p></div>
+    <div class="kcard"><span class="tag">When they coincide</span><h4>Only if c = 0 exactly</h4><p>R²<sub>parabola</sub> = r² exactly when the least-squares quadratic coefficient is c = 0, that is when x², once x is accounted for, explains nothing more of y (zero partial correlation). This happens when the data are perfectly linear, or for special symmetric designs; in real data c is almost never exactly 0, so R² is strictly larger.</p></div>
+  </div>
+  <div class="kgrid k2">
+    <div class="kcard"><span class="tag">Results on the datasets</span>
+      <p><strong>Server load.</strong> r = 0.9531, so the line has R² = r² = 0.9084. The parabola y = 42.24 − 0.5761x + 0.0314x² raises it to 0.9686 (adjusted 0.9675): the curvature is real.</p>
+      <p><strong>Symmetric parabola.</strong> r = 0.0383 and r² = 0.0015, since x and y have no linear trend; the parabola has R² = 0.9188. A near-zero r does not mean no relation, as in the X² example of Homework 9.</p>
+      <p><strong>Anscombe II.</strong> r² = 0.6662 for the line, R² = 1.0000 for the parabola y = −6.00 + 2.78x − 0.127x²: the data lie exactly on a parabola, as numpy's polyfit confirms.</p></div>
+    <div class="kcard"><span class="tag">R² always grows</span>
+      <p><strong>Straight-line data.</strong> R² goes from 0.7246 to 0.7256 and for Anscombe I from 0.6665 to 0.6873, although the true relation is linear: an extra coefficient always fits some of the noise.</p>
+      <p>The adjusted R² = 1 − (1 − R²)(n − 1)/(n − p), with p coefficients, penalizes this. For the straight-line data it falls from 0.7246 to 0.7160 and for Anscombe I to 0.6092: the parabola is not worth its extra parameter. For the curved datasets it stays almost as high as R².</p>
+      <p>A high R² does not prove that the model is right either: residual plots, the meaning of the variables and tests on the coefficient c are needed.</p></div>
+  </div>
+  </section>
+
+  <section>
+  <h2 id="conclusions">Conclusions</h2>
+  <p>A Poisson process built from independent exponential gaps reproduces the theory: interarrival times are Exp(λ), the k-th arrival time is Gamma(k, λ) and the counts are Poisson(λT), with Kolmogorov–Smirnov distances below the 5% critical values. All three laws follow from independent and stationary increments. Fitting a parabola is still a linear least-squares problem; its R² is at least the r² of the line, equals the squared correlation between data and fitted values, and coincides with the squared Pearson coefficient only when the quadratic coefficient vanishes. Because R² never decreases when terms are added, the adjusted R² is the fairer comparison.</p>
+  </section>
+</main>
+<footer>
+  <p>Matteo Miano · Student ID 2117312 · Sapienza University of Rome · Master's Degree in Cybersecurity · Statistics 2026/27</p>
+  <p>Toy examples for educational purposes. Never use a real seed phrase or private key.</p>
+</footer>
+<script src="../site.js"></script>
+<script src="../js/random.js"></script>
+<script src="../js/stats.js"></script>
+<script src="../js/format.js"></script>
+<script src="../js/charts.js"></script>
+<script src="poisson.js"></script>
+<script src="polynomial.js"></script>
+<script src="datasets.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
