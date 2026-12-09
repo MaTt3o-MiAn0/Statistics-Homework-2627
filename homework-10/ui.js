@@ -245,6 +245,27 @@
     showSummary();
   }
 
+  // ---------- Ex. 1.B: Cauchy–Schwarz and Hölder ----------
+
+  function showInequalities() {
+    const x = parseVector(element("vec-x").value);
+    const y = parseVector(element("vec-y").value);
+    const p = Math.max(1.1, Math.min(20, Number(element("holder-p").value) || 3));
+    if (x.length < 2 || x.length !== y.length) {
+      element("vec-msg").textContent = "x and y need the same number of values, at least two.";
+      element("inequalities").innerHTML = "";
+      return;
+    }
+    element("vec-msg").textContent = "";
+    const check = checkInequalities(x, y, p);
+    element("inequalities").innerHTML =
+      `<dt>Cauchy–Schwarz</dt><dd>|x · y| / (‖x‖ ‖y‖) = ${fixed(check.raw)} ≤ 1</dd>` +
+      `<dt>Centered</dt><dd>(u · v) / (‖u‖ ‖v‖) = ${fixed(check.centered)} = r</dd>` +
+      `<dt>Hölder exponents</dt><dd>p = ${format(p)}, q = p/(p − 1) = ${format(check.q)}</dd>` +
+      `<dt>Hölder</dt><dd>|x · y| = ${format(check.holderProduct)} ≤ ‖x‖ₚ ‖y‖_q = ${format(check.holderBound)}, ` +
+      `ratio ${fixed(check.holderProduct / check.holderBound)}</dd>`;
+  }
+
   // ---------- summary of the current run ----------
 
   function showSummary() {
@@ -279,6 +300,9 @@
   for (const id of ["rate", "horizon", "k", "reps", "seed"]) {
     element(id).addEventListener("change", runProcess);
   }
+  for (const id of ["vec-x", "vec-y", "holder-p"]) {
+    element(id).addEventListener("change", showInequalities);
+  }
   element("dataset").addEventListener("change", runRegression);
   element("analyze").addEventListener("click", runRegression);
   if (window.matchMedia) {
@@ -289,5 +313,6 @@
   }
 
   runProcess();
+  showInequalities();
   runRegression();
 })();

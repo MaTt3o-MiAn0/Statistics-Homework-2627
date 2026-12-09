@@ -19,7 +19,7 @@
   <section>
   <h2 id="summary">Summary</h2>
   <p>The correlation coefficient r measures how close a cloud of points is to a straight line. Solving the least-squares problem gives the regression line of Y on X, y = a + b x, with b = σ<sub>xy</sub>/σ²<sub>x</sub> and a = ȳ − b x̄. Exchanging the roles of the variables gives a second line, x = a′ + b′ y, with b′ = σ<sub>xy</sub>/σ²<sub>y</sub>. The two slopes multiply to r², so r is their geometric mean, with their common sign. The page computes everything for any dataset and checks the identity numerically.</p>
-  <p>Finally it proves that independent variables are uncorrelated, and shows with X and X² that the converse is false: correlation only measures linear dependence. It also proves the Cauchy–Schwarz inequality, which is what keeps r between −1 and 1, and its generalization, Hölder's inequality.</p>
+  <p>Finally it proves that independent variables are uncorrelated, and shows with X and X² that the converse is false: correlation only measures linear dependence.</p>
   <h3>Results of the current run</h3>
   <ul class="runlist" id="runSummary"><li>Computing…</li></ul>
   </section>
@@ -32,7 +32,7 @@
       <p>Points above both means or below both contribute positively, mixed points negatively. Its size depends on the units of x and y, so it cannot tell how strong the relation is.</p></div>
     <div class="kcard"><span class="tag">Correlation</span><h4>Covariance without units</h4>
       <p class="formula">r = σ<sub>xy</sub> / (σ<sub>x</sub> σ<sub>y</sub>)</p>
-      <p>By the Cauchy–Schwarz inequality (proved below) |σ<sub>xy</sub>| ≤ σ<sub>x</sub>σ<sub>y</sub>, so −1 ≤ r ≤ 1, with |r| = 1 exactly when all points lie on a line. r does not change if x or y are rescaled or shifted (with a positive factor).</p></div>
+      <p>By the Cauchy–Schwarz inequality |σ<sub>xy</sub>| ≤ σ<sub>x</sub>σ<sub>y</sub>, so −1 ≤ r ≤ 1, with |r| = 1 exactly when all points lie on a line. r does not change if x or y are rescaled or shifted (with a positive factor).</p></div>
     <div class="kcard"><span class="tag">What r measures</span><h4>Only linear association</h4>
       <p>r close to 0 means no linear trend, not no relation. The four datasets of Anscombe's quartet, available below, all have r ≈ 0.816 and the same line y ≈ 3 + 0.5x, but one is curved, one has an outlier and one is driven by a single point: always look at the plot.</p></div>
   </div>
@@ -129,29 +129,8 @@
   </section>
 
   <section>
-  <h2 id="cauchy-schwarz">Cauchy–Schwarz and Hölder inequalities</h2>
-  <div class="cards c3">
-    <div class="card"><h3>The statement</h3><p>For any vectors x, y ∈ ℝⁿ</p><p class="formula">|x · y| ≤ ‖x‖ ‖y‖</p><p>where x · y = Σ x<sub>i</sub>y<sub>i</sub> and ‖x‖ = √(x · x). Equality holds exactly when one vector is a multiple of the other.</p></div>
-    <div class="card"><h3>Proof</h3><p>If y = 0 both sides are 0. Otherwise, for every real t,</p><p class="formula">0 ≤ ‖x − t y‖² = ‖x‖² − 2t (x · y) + t² ‖y‖²</p><p>A quadratic in t that is never negative has at most one real root, so its discriminant is not positive: 4(x · y)² − 4‖x‖²‖y‖² ≤ 0, that is (x · y)² ≤ ‖x‖²‖y‖². Taking square roots gives the inequality. ∎</p></div>
-    <div class="card"><h3>Equality case</h3><p>The discriminant is 0 exactly when the quadratic has a root t₀, that is ‖x − t₀ y‖ = 0, so x = t₀ y. Choosing t = (x · y)/‖y‖² in the proof gives the same result as a projection: ‖x‖² − (x · y)²/‖y‖² is the squared length of the part of x orthogonal to y.</p></div>
-    <div class="card"><h3>Normalization of r</h3><p>Take the deviation vectors u<sub>i</sub> = x<sub>i</sub> − x̄ and v<sub>i</sub> = y<sub>i</sub> − ȳ. Then u · v = nσ<sub>xy</sub>, ‖u‖ = √n σ<sub>x</sub> and ‖v‖ = √n σ<sub>y</sub>, so</p><p class="formula">r = (u · v) / (‖u‖ ‖v‖) = cos θ</p><p>Cauchy–Schwarz gives |r| ≤ 1, and |r| = 1 exactly when v = t u, that is when the points lie on a line with slope t. r is the cosine of the angle between the centered data vectors.</p></div>
-    <div class="card"><h3>Random variables</h3><p>The same proof works for any inner product. With ⟨U, V⟩ = E[UV] and U = X − E[X], V = Y − E[Y], it gives |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>, so the population correlation ρ is also between −1 and 1, with |ρ| = 1 only when Y is almost surely a linear function of X.</p></div>
-    <div class="card"><h3>Hölder's inequality</h3><p>For p, q &gt; 1 with 1/p + 1/q = 1,</p><p class="formula">|Σ x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub> ‖y‖<sub>q</sub>, ‖x‖<sub>p</sub> = (Σ |x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup></p><p>With p = q = 2 it is Cauchy–Schwarz. The same form holds for expectations: |E[XY]| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>.</p></div>
-    <div class="card"><h3>Young's inequality</h3><p>For a, b ≥ 0, ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q. Proof: the logarithm is concave and 1/p + 1/q = 1, so</p><p class="formula">ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p) ln a<sup>p</sup> + (1/q) ln b<sup>q</sup> = ln(ab)</p><p>(for a or b equal to 0 the claim is obvious).</p></div>
-    <div class="card"><h3>Proof of Hölder</h3><p>If ‖x‖<sub>p</sub> or ‖y‖<sub>q</sub> is 0 the claim is obvious. Otherwise apply Young to a = |x<sub>i</sub>|/‖x‖<sub>p</sub> and b = |y<sub>i</sub>|/‖y‖<sub>q</sub> and add over i:</p><p class="formula">Σ |x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) ≤ 1/p + 1/q = 1</p><p>since Σ|x<sub>i</sub>|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> = 1 and the same for y. Then |Σ x<sub>i</sub>y<sub>i</sub>| ≤ Σ |x<sub>i</sub>y<sub>i</sub>| gives the inequality. ∎</p></div>
-    <div class="card"><h3>Why Hölder matters</h3><p>It lets an expectation of a product be bounded by moments of different orders, for example when Y has heavy tails and only a lower moment exists. It is also the key step of Minkowski's inequality, the triangle inequality for ‖·‖<sub>p</sub>, which makes the ℓ<sup>p</sup> and L<sup>p</sup> spaces normed spaces.</p></div>
-  </div>
-  <div class="split">
-    <div class="kcard"><span class="tag">Check on the current dataset</span><h4>Deviation vectors of the dataset chosen above</h4>
-      <label>Hölder exponent p <input id="holder-p" type="number" value="3" min="1.1" max="20" step="0.5"></label>
-      <dl class="kv" id="inequalities"></dl></div>
-    <div class="kcard"><span class="tag">Reading the check</span><p>For the default dataset of 200 servers the Cauchy–Schwarz ratio |u · v| / (‖u‖‖v‖) is 0.6677, exactly r: the inequality holds with room to spare, because the points are not on a line. For Hölder with p = 3 (so q = 1.5) the bound ‖u‖₃‖v‖<sub>1.5</sub> is 5232 against 5028 for Cauchy–Schwarz, with ratio 0.6417: it holds too, here less tightly. Change the dataset or p: the ratios never exceed 1. For data exactly on a line the Cauchy–Schwarz ratio is 1, while the Hölder ratio is still below 1 (0.976 for the points (1, 3), (2, 5), (3, 7), (4, 9)), because equality in Hölder needs |u<sub>i</sub>|<sup>p</sup> proportional to |v<sub>i</sub>|<sup>q</sup>, not u proportional to v.</p></div>
-  </div>
-  </section>
-
-  <section>
   <h2 id="conclusions">Conclusions</h2>
-  <p>Least squares has a closed-form solution: b = σ<sub>xy</sub>/σ²<sub>x</sub> and a = ȳ − b x̄, and exchanging the variables gives b′ = σ<sub>xy</sub>/σ²<sub>y</sub> and a′ = x̄ − b′ ȳ. Both lines go through the point of means, and their slopes multiply to r², so the correlation coefficient is their geometric mean with their common sign, as verified on every dataset. Independence implies uncorrelation because the expectation of a product of independent variables factorizes; the converse fails because r only sees linear relations, as Y = X² shows. The Cauchy–Schwarz inequality, proved with the discriminant of a quadratic, is what bounds r between −1 and 1, since r is the cosine of the angle between the centered data vectors; Hölder's inequality, proved with Young's inequality, generalizes it to ℓ<sup>p</sup> norms.</p>
+  <p>Least squares has a closed-form solution: b = σ<sub>xy</sub>/σ²<sub>x</sub> and a = ȳ − b x̄, and exchanging the variables gives b′ = σ<sub>xy</sub>/σ²<sub>y</sub> and a′ = x̄ − b′ ȳ. Both lines go through the point of means, and their slopes multiply to r², so the correlation coefficient is their geometric mean with their common sign, as verified on every dataset. Independence implies uncorrelation because the expectation of a product of independent variables factorizes; the converse fails because r only sees linear relations, as Y = X² shows.</p>
   </section>
 </main>
 <footer>
@@ -164,7 +143,6 @@
 <script src="../js/charts.js"></script>
 <script src="datasets.js"></script>
 <script src="regression.js"></script>
-<script src="inequalities.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

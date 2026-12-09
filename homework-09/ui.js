@@ -96,25 +96,7 @@
     drawScatter(element("c-scatter"), data.xs, data.ys, result);
     showResults(result);
     state.dataset = { label: data.label, result };
-    state.data = data;
-    showInequalities();
     showSummary();
-  }
-
-  // ---------- 1.B: Cauchy–Schwarz and Hölder on the current dataset ----------
-
-  function showInequalities() {
-    if (!state.data) {
-      return;
-    }
-    const p = Math.max(1.1, Math.min(20, Number(element("holder-p").value) || 3));
-    const check = checkInequalities(state.data.xs, state.data.ys, p);
-    element("inequalities").innerHTML =
-      `<dt>|u · v|</dt><dd>${format(check.product)}</dd>` +
-      `<dt>‖u‖₂ ‖v‖₂</dt><dd>${format(check.cauchySchwarzBound)}, ratio ${format(check.product / check.cauchySchwarzBound)} = |r|</dd>` +
-      `<dt>cos θ</dt><dd>${format(check.cosine)} (equal to r)</dd>` +
-      `<dt>Hölder exponents</dt><dd>p = ${format(check.p)}, q = p/(p − 1) = ${format(check.q)}</dd>` +
-      `<dt>‖u‖ₚ ‖v‖_q</dt><dd>${format(check.holderBound)}, ratio ${format(check.product / check.holderBound)} ≤ 1</dd>`;
   }
 
   // ---------- exploring ρ: the angle between the two lines ----------
@@ -185,7 +167,6 @@
   element("dataset").addEventListener("change", runDataset);
   element("analyze").addEventListener("click", runDataset);
   element("rho").addEventListener("change", runExplore);
-  element("holder-p").addEventListener("change", showInequalities);
   if (window.matchMedia) {
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
       runDataset();
